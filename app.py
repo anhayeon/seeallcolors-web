@@ -1,6 +1,10 @@
+import os
+import tempfile
+
 import streamlit as st
 from PIL import Image
 from seeallcolors import simulate_colorblindness
+from seeallcolors.core import correct_colors, load_image
 
 st.set_page_config(page_title="SeeAllColors Web Demo", layout="wide")
 
@@ -25,8 +29,26 @@ uploaded_file = st.file_uploader(
     type=["png", "jpg", "jpeg"],
 )
 
+
+def load_uploaded_image(uploaded_file):
+    """업로드된 파일을 임시 파일로 저장한 뒤 load_image로 읽어 (H, W, 3) uint8 배열로 돌려줍니다."""
+    ext = os.path.splitext(uploaded_file.name)[1].lower()
+    with tempfile.NamedTemporaryFile(suffix=ext, delete=False) as tmp:
+        tmp.write(uploaded_file.getbuffer())
+        temp_path = tmp.name
+    try:
+        return load_image(temp_path)
+    finally:
+        os.remove(temp_path)
+
+
 if uploaded_file is not None:
-    original_img = Image.open(uploaded_file).convert("RGB")
+    try:
+        original_img = load_uploaded_image(uploaded_file)
+    except (FileNotFoundError, ValueError) as e:
+        st.error(f"이미지를 불러오지 못했어요: {e}")
+        st.stop()
+    st.caption("load_image로 불러오기 완료")
     simulated_img = simulate_colorblindness(original_img, selected_type)
 
     col1, col2 = st.columns(2)
@@ -38,3 +60,8 @@ if uploaded_file is not None:
         st.image(simulated_img, width="stretch")
 else:
     st.info("위에서 이미지를 업로드하면 색각 이상 시뮬레이션 결과를 확인할 수 있습니다.")
+
+if uploaded_file is not None and st.checkbox("색상 보정 적용 (correct_colors)", value=True):
+    corrected_img = correct_colors(original_img, simulated_img, selected_type)
+    st.subheader("색상 보정 결과")
+    st.image(corrected_img, width="stretch")
