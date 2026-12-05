@@ -4,7 +4,7 @@ import tempfile
 import streamlit as st
 from PIL import Image
 from seeallcolors import simulate_colorblindness
-from seeallcolors.core import correct_colors, load_image
+from seeallcolors.core import correct_colors, load_image, save_corrected_image
 
 st.set_page_config(page_title="SeeAllColors Web Demo", layout="wide")
 
@@ -65,3 +65,20 @@ if uploaded_file is not None and st.checkbox("색상 보정 적용 (correct_colo
     corrected_img = correct_colors(original_img, simulated_img, selected_type)
     st.subheader("색상 보정 결과")
     st.image(corrected_img, width="stretch")
+
+
+if uploaded_file is not None:
+    st.subheader("결과 저장")
+    if "final_img" not in globals():
+        st.warning("최종 결과를 저장하려면 '색상 보정'과 '디테일 보존 합성'을 모두 켜 주세요.")
+    elif st.button("결과 이미지 저장 (save_corrected_image)"):
+        out_path = "result_image.png"
+        if save_corrected_image(final_img, out_path):
+            st.success(f"저장 완료: {out_path}")
+            with open(out_path, "rb") as f:
+                st.download_button(
+                    label="결과 이미지 다운로드 (PNG)",
+                    data=f.read(),
+                    file_name=out_path,
+                    mime="image/png",
+                )
