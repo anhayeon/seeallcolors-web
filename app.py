@@ -5,7 +5,7 @@ import streamlit as st
 from PIL import Image
 from seeallcolors import simulate_colorblindness
 from seeallcolors.core import correct_colors, load_image
-
+from seeallcolors.core import preserve_details
 st.set_page_config(page_title="SeeAllColors Web Demo", layout="wide")
 
 st.title("SeeAllColors: 색각 이상 시뮬레이션 및 보정 웹 데모")
@@ -65,3 +65,9 @@ if uploaded_file is not None and st.checkbox("색상 보정 적용 (correct_colo
     corrected_img = correct_colors(original_img, simulated_img, selected_type)
     st.subheader("색상 보정 결과")
     st.image(corrected_img, width="stretch")
+    
+    # 팀원 4: 원본 디테일 및 명암 합성
+    if st.checkbox("디테일 보존 합성 (preserve_details)", value=True):
+        final_img = preserve_details(original_img, corrected_img)
+        st.subheader("디테일 보존 최종 결과")
+        st.image(final_img, width="stretch")
