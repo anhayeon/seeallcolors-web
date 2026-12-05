@@ -4,7 +4,7 @@ import tempfile
 import streamlit as st
 from PIL import Image
 from seeallcolors import simulate_colorblindness
-from seeallcolors.core import load_image
+from seeallcolors.core import correct_colors, load_image
 
 st.set_page_config(page_title="SeeAllColors Web Demo", layout="wide")
 
@@ -60,3 +60,8 @@ if uploaded_file is not None:
         st.image(simulated_img, width="stretch")
 else:
     st.info("위에서 이미지를 업로드하면 색각 이상 시뮬레이션 결과를 확인할 수 있습니다.")
+
+if uploaded_file is not None and st.checkbox("색상 보정 적용 (correct_colors)", value=True):
+    corrected_img = correct_colors(original_img, simulated_img, selected_type)
+    st.subheader("색상 보정 결과")
+    st.image(corrected_img, width="stretch")
